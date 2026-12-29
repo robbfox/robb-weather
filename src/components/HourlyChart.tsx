@@ -253,7 +253,7 @@ export function HourlyChart({
       ? '#0D9488'
       : '#64748B';
 
-  const labelStep = isAllThreeDays ? 6 : 3;
+  const labelStep = isAllThreeDays ? 12 : 4;
 
   return (
     <section
@@ -279,45 +279,43 @@ export function HourlyChart({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full lg:w-auto min-w-0 max-w-full">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 w-full lg:w-auto min-w-0 max-w-full">
           {/* Metric selector */}
-          <div className="max-w-full overflow-x-auto subtle-scroll rounded-lg bg-slate-100 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800">
-            <div className="inline-flex items-center p-1 min-w-max">
-              {(
-                [
-                  ['temp', 'Temperature'],
-                  ['rain', 'Rain'],
-                  ['wind', 'Wind'],
-                  ['sky', 'Cloud & UV'],
-                ] as const
-              ).map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setMetric(key)}
-                  className={`px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
-                    metric === key
-                      ? 'bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+          <div className="grid grid-cols-4 sm:inline-flex items-center p-1 gap-0.5 rounded-lg bg-slate-100 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800 w-full sm:w-auto min-w-0">
+            {(
+              [
+                ['temp', 'Temp'],
+                ['rain', 'Rain'],
+                ['wind', 'Wind'],
+                ['sky', 'UV'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setMetric(key)}
+                className={`px-2 sm:px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap truncate cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                  metric === key
+                    ? 'bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
           {/* Model toggle */}
           {weathernextAvailable && (
             <div
-              className="inline-flex items-center p-1 rounded-lg bg-slate-100 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800"
+              className="grid grid-cols-2 sm:inline-flex items-center p-1 gap-0.5 rounded-lg bg-slate-100 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800 w-full sm:w-auto min-w-0"
               role="group"
               aria-label="Forecast model"
             >
               <button
                 type="button"
                 onClick={() => onChangeModel('weathernext3')}
-                className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap truncate cursor-pointer ${
                   preferences.model === 'weathernext3'
                     ? 'bg-sky-600 text-white shadow-sm'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -328,7 +326,7 @@ export function HourlyChart({
               <button
                 type="button"
                 onClick={() => onChangeModel('standard')}
-                className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap truncate cursor-pointer ${
                   preferences.model === 'standard'
                     ? 'bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white shadow-sm'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -389,12 +387,12 @@ export function HourlyChart({
         </div>
       )}
 
-      {/* Interactive SVG Chart */}
-      <div className="w-full max-w-full min-w-0 overflow-x-auto overscroll-x-contain subtle-scroll [-webkit-overflow-scrolling:touch]">
+      {/* Interactive SVG Chart — scales cleanly to 100% width on iPhone with zero horizontal overflow */}
+      <div className="w-full max-w-full min-w-0 overflow-hidden">
         <svg
           ref={svgRef}
           viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
-          className="w-full min-w-[580px] h-auto select-none cursor-crosshair"
+          className="block w-full max-w-full h-auto select-none cursor-crosshair"
           onPointerMove={handlePointerMove}
           onPointerLeave={() => setHoverIdx(null)}
           onClick={handlePointerClick}

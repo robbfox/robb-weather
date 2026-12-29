@@ -22,7 +22,7 @@ export function DaySummaryStrip({
   const rangeSpan = Math.max(1, globalMax - globalMin);
 
   return (
-    <section id="days" className="scroll-mt-24">
+    <section id="days" className="scroll-mt-24 w-full max-w-full min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5">
         <div>
           <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-slate-50">

@@ -17,6 +17,7 @@
     scroll-behavior: smooth;
     /* Prevent horizontal bounce/overflow in standalone iOS mode while keeping sticky working */
     overscroll-behavior-x: none;
+    overflow-x: hidden;
     overflow-x: clip;
     max-width: 100%;
     width: 100%;
@@ -25,6 +26,7 @@
   body {
     min-height: 100dvh;
     -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
     overflow-x: clip;
     max-width: 100%;
     width: 100%;
@@ -34,6 +36,7 @@
   #root {
     max-width: 100%;
     width: 100%;
+    overflow-x: hidden;
     overflow-x: clip;
   }
 

@@ -11,7 +11,7 @@ export function SmartWindows({ insights, periodLabel }: SmartWindowsProps) {
   return (
     <section
       aria-label="Key forecast windows"
-      className="bg-white dark:bg-[#121B2E] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden"
+      className="w-full max-w-full min-w-0 bg-white dark:bg-[#121B2E] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden"
     >
       <div className="px-6 py-3.5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-4">
         <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
