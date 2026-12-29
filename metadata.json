@@ -1,5 +1,5 @@
 {
-  "name": "Homecast",
+  "name": "Robbcast",
   "description": "Personalized 3-day hour-by-hour weather forecast powered by Google WeatherNext 3 ensemble data.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

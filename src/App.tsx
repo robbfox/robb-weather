@@ -244,13 +244,13 @@ export default function App() {
   const hasCustomHome = savedLocations.some((l) => l.isHome && l.id !== DEFAULT_LOCATION.id);
 
   return (
-    <div id="top" className="min-h-screen flex flex-col bg-[#F4F6F9] dark:bg-[#0B1220] text-slate-900 dark:text-slate-100">
+    <div id="top" className="min-h-dvh w-full max-w-full overflow-x-clip flex flex-col bg-[#F4F6F9] dark:bg-[#0B1220] text-slate-900 dark:text-slate-100">
       <TopBar
         onOpenLocations={() => setIsDrawerOpen(true)}
         hasCustomHome={hasCustomHome}
       />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto safe-px py-6 sm:py-8 space-y-6">
+      <main className="flex-1 max-w-6xl w-full min-w-0 mx-auto safe-px py-6 sm:py-8 space-y-6">
         {isLoading && !forecast ? (
           <LoadingSkeleton />
         ) : error && !forecast ? (
@@ -311,7 +311,7 @@ export default function App() {
 
             {/* Quick saved locations switcher (only shown when user has multiple saved places) */}
             {savedLocations.length > 1 && (
-              <div className="flex items-center gap-2 overflow-x-auto subtle-scroll pb-1">
+              <div className="flex items-center gap-2 w-full max-w-full min-w-0 overflow-x-auto overscroll-x-contain subtle-scroll pb-1">
                 {savedLocations.map((loc) => {
                   const active = loc.id === activeLocationId;
                   return (

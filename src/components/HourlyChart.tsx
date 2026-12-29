@@ -258,7 +258,7 @@ export function HourlyChart({
   return (
     <section
       id="chart"
-      className="scroll-mt-24 bg-white dark:bg-[#121B2E] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 sm:p-6"
+      className="scroll-mt-24 w-full max-w-full min-w-0 overflow-x-clip bg-white dark:bg-[#121B2E] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 sm:p-6"
     >
       {/* Toolbar: Title + Metric Tabs + Model Switch */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800/80">
@@ -279,30 +279,32 @@ export function HourlyChart({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full lg:w-auto min-w-0 max-w-full">
           {/* Metric selector */}
-          <div className="inline-flex items-center p-1 rounded-lg bg-slate-100 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800">
-            {(
-              [
-                ['temp', 'Temperature'],
-                ['rain', 'Rain'],
-                ['wind', 'Wind'],
-                ['sky', 'Cloud & UV'],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setMetric(key)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
-                  metric === key
-                    ? 'bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white shadow-sm'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+          <div className="max-w-full overflow-x-auto subtle-scroll rounded-lg bg-slate-100 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800">
+            <div className="inline-flex items-center p-1 min-w-max">
+              {(
+                [
+                  ['temp', 'Temperature'],
+                  ['rain', 'Rain'],
+                  ['wind', 'Wind'],
+                  ['sky', 'Cloud & UV'],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setMetric(key)}
+                  className={`px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                    metric === key
+                      ? 'bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Model toggle */}
@@ -388,7 +390,7 @@ export function HourlyChart({
       )}
 
       {/* Interactive SVG Chart */}
-      <div className="w-full overflow-x-auto subtle-scroll">
+      <div className="w-full max-w-full min-w-0 overflow-x-auto overscroll-x-contain subtle-scroll [-webkit-overflow-scrolling:touch]">
         <svg
           ref={svgRef}
           viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}

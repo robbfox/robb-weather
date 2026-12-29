@@ -14,7 +14,7 @@ export function PWAInstallButton() {
     return (
       <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
         <h3 className="text-sm font-medium text-slate-900 dark:text-slate-100 mb-2">
-          Install Homecast
+          Install Robbcast
         </h3>
         <button
           type="button"
@@ -59,7 +59,7 @@ export function PWAInstallButton() {
               2. Scroll down and tap <strong>Add to Home Screen</strong>.
             </li>
             <li>
-              3. Tap <strong>Add</strong> in the top-right corner to install Homecast.
+              3. Tap <strong>Add</strong> in the top-right corner to install Robbcast.
             </li>
           </ol>
         )}

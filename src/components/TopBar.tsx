@@ -12,7 +12,7 @@ export function TopBar({ onOpenLocations, hasCustomHome }: TopBarProps) {
           href="#top"
           className="font-display text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded"
         >
-          Homecast
+          Robbcast
         </a>
 
         {/* Zone 2: Clean single-line text navigation links */}

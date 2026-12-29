@@ -66,10 +66,10 @@ export function HourlyTimeline({
   return (
     <section
       id="hourly"
-      className="scroll-mt-24 bg-white dark:bg-[#121B2E] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden"
+      className="scroll-mt-24 w-full max-w-full min-w-0 bg-white dark:bg-[#121B2E] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden"
     >
       {/* Header & interactive filter bar */}
-      <div className="px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="px-4 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
         <div>
           <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-50">
             Hour-by-hour forecast
@@ -79,28 +79,30 @@ export function HourlyTimeline({
           </p>
         </div>
 
-        <div className="inline-flex items-center p-1 rounded-lg bg-slate-100 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800 self-start sm:self-auto">
-          {(
-            [
-              ['all', 'All hours'],
-              ['daytime', 'Daylight'],
-              ['rain', 'Rain risk'],
-              ['calm', 'Dry & calm'],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setFilter(key)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
-                filter === key
-                  ? 'bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+        <div className="max-w-full overflow-x-auto subtle-scroll rounded-lg bg-slate-100 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800 self-start sm:self-auto">
+          <div className="inline-flex items-center p-1 min-w-max">
+            {(
+              [
+                ['all', 'All hours'],
+                ['daytime', 'Daylight'],
+                ['rain', 'Rain risk'],
+                ['calm', 'Dry & calm'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setFilter(key)}
+                className={`px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                  filter === key
+                    ? 'bg-white dark:bg-[#1E293B] text-slate-900 dark:text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -122,7 +124,7 @@ export function HourlyTimeline({
           </button>
         </div>
       ) : (
-        <div className="overflow-x-auto subtle-scroll">
+        <div className="w-full max-w-full min-w-0 overflow-x-auto overscroll-x-contain subtle-scroll [-webkit-overflow-scrolling:touch]">
           <table className="w-full text-sm border-collapse min-w-[680px]">
             <thead>
               <tr className="text-left text-xs font-medium text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40">

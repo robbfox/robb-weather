@@ -21,8 +21,8 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'Homecast',
-          short_name: 'Homecast',
+          name: 'Robbcast',
+          short_name: 'Robbcast',
           description:
             'Personalized 3-day hour-by-hour weather forecast powered by Google WeatherNext 3 ensemble data.',
           theme_color: '#0B1220',
@@ -64,7 +64,7 @@ export default defineConfig(() => {
               urlPattern: /^https:\/\/api\.open-meteo\.com\/v1\/forecast.*/i,
               handler: 'NetworkFirst',
               options: {
-                cacheName: 'homecast-forecast-cache',
+                cacheName: 'robbcast-forecast-cache',
                 networkTimeoutSeconds: 5,
                 expiration: {
                   maxEntries: 24,
@@ -81,7 +81,7 @@ export default defineConfig(() => {
                 /^https:\/\/(geocoding-api\.open-meteo\.com|api\.bigdatacloud\.net)\/.*/i,
               handler: 'NetworkFirst',
               options: {
-                cacheName: 'homecast-locations-cache',
+                cacheName: 'robbcast-locations-cache',
                 networkTimeoutSeconds: 5,
                 expiration: {
                   maxEntries: 30,

@@ -71,7 +71,7 @@ export function HeroCurrent({
   return (
     <section
       id="overview"
-      className="relative overflow-hidden rounded-2xl min-h-[340px] flex flex-col justify-between text-white border border-slate-900/10 dark:border-slate-700/60"
+      className="relative w-full max-w-full min-w-0 overflow-hidden rounded-2xl min-h-[340px] flex flex-col justify-between text-white border border-slate-900/10 dark:border-slate-700/60"
       style={{ background: backdrop.fallbackGradient }}
     >
       {/* Dynamic atmospheric photography */}
@@ -153,15 +153,15 @@ export function HeroCurrent({
       </div>
 
       {/* Main focal anchor: giant temperature & plain-English outlook */}
-      <div className="relative z-10 px-6 sm:px-8 py-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-        <div className="flex items-end gap-5">
-          <span className="font-display text-7xl sm:text-8xl font-semibold tracking-tight leading-none tabular-nums">
+      <div className="relative z-10 px-5 sm:px-8 py-7 sm:py-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6 min-w-0">
+        <div className="flex flex-wrap items-end gap-x-5 gap-y-3 min-w-0">
+          <span className="font-display text-6xl sm:text-8xl font-semibold tracking-tight leading-none tabular-nums shrink-0">
             {formatTemp(currentHour.temperature, preferences.tempUnit)}
-            <span className="text-3xl sm:text-4xl font-medium text-white/75 align-top ml-0.5">
+            <span className="text-2xl sm:text-4xl font-medium text-white/75 align-top ml-0.5">
               {preferences.tempUnit.toUpperCase()}
             </span>
           </span>
-          <div className="pb-2 min-w-0">
+          <div className="pb-1 sm:pb-2 min-w-0">
             <div className="flex items-center gap-2 text-lg sm:text-xl font-medium text-white">
               <WeatherIcon code={currentHour.weatherCode} isDay={currentHour.isDay} className="w-6 h-6 text-sky-200" />
               <span>{weatherInfo.label}</span>
