@@ -9,13 +9,17 @@ import { TopBar } from './components/TopBar';
 import {
   DEFAULT_LOCATION,
   loadActiveLocationId,
+  loadCachedForecast,
   loadPreferences,
   loadSavedLocations,
+  removeCachedForecast,
   saveActiveLocationId,
+  saveCachedForecast,
   savePreferences,
   saveSavedLocations,
 } from './services/storage';
 import { deriveDailyForModel, fetchForecast } from './services/weatherApi';
+import { useOnlineStatus } from './hooks/useOnlineStatus';
 import {
   ForecastPayload,
   SavedLocation,
@@ -23,6 +27,21 @@ import {
   WeatherModel,
 } from './types/weather';
 import { computeSmartWindows, formatIsoTime } from './utils/formatters';
+
+function formatLastUpdated(iso: string, timeFormat: '24h' | '12h'): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return 'recently';
+  const day = date.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+  });
+  const time = date.toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: timeFormat === '12h',
+  });
+  return `${day} at ${time}`;
+}
 
 export default function App() {
   const [savedLocations, setSavedLocations] = useState<SavedLocation[]>(() =>
@@ -35,9 +54,15 @@ export default function App() {
     loadPreferences()
   );
 
-  const [forecast, setForecast] = useState<ForecastPayload | null>(null);
+  const isOnline = useOnlineStatus();
+  const [forecast, setForecast] = useState<ForecastPayload | null>(() =>
+    loadCachedForecast(
+      loadActiveLocationId(loadSavedLocations())
+    )
+  );
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isUsingCachedData, setIsUsingCachedData] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [selectedDayView, setSelectedDayView] = useState<number | 'all'>(0);
@@ -52,14 +77,19 @@ export default function App() {
     [savedLocations, activeLocationId]
   );
 
-  // Sync dark mode class on <html>
+  // Sync dark mode class and dynamic iOS/browser theme-color meta tag
   useEffect(() => {
     const root = document.documentElement;
-    if (preferences.theme === 'dark') {
+    const isDark = preferences.theme === 'dark';
+    if (isDark) {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
     }
+    const metaNodes = document.querySelectorAll('meta[name="theme-color"]');
+    metaNodes.forEach((node) => {
+      node.setAttribute('content', isDark ? '#0B1220' : '#F4F6F9');
+    });
   }, [preferences.theme]);
 
   const loadWeather = useCallback(
@@ -70,16 +100,29 @@ export default function App() {
         setIsLoading(true);
       }
       setError(null);
+
+      // Always try fetching fresh live forecast data first when online
       try {
         const data = await fetchForecast(loc);
         setForecast(data);
+        saveCachedForecast(loc.id, data);
+        setIsUsingCachedData(false);
         setSelectedHourIso(null);
       } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : 'Unable to load weather forecast right now.'
-        );
+        // Only fall back to cached data if the network request fails
+        const cached = loadCachedForecast(loc.id);
+        if (cached) {
+          setForecast(cached);
+          setIsUsingCachedData(true);
+          setError(null);
+        } else {
+          setIsUsingCachedData(false);
+          setError(
+            err instanceof Error
+              ? err.message
+              : 'Unable to load weather forecast right now.'
+          );
+        }
       } finally {
         setIsLoading(false);
         setIsRefreshing(false);
@@ -91,6 +134,13 @@ export default function App() {
   useEffect(() => {
     loadWeather(activeLocation);
   }, [activeLocation.latitude, activeLocation.longitude, activeLocation.id, loadWeather]);
+
+  // Automatically fetch fresh data when connectivity returns
+  useEffect(() => {
+    if (isOnline && isUsingCachedData) {
+      loadWeather(activeLocation, true);
+    }
+  }, [isOnline, isUsingCachedData, activeLocation, loadWeather]);
 
   const handleUpdatePreferences = (patch: Partial<UserPreferences>) => {
     setPreferences((prev) => {
@@ -137,6 +187,7 @@ export default function App() {
         remaining[0] = { ...remaining[0], isHome: true };
       }
       saveSavedLocations(remaining);
+      removeCachedForecast(id);
       if (activeLocationId === id) {
         setActiveLocationId(remaining[0].id);
         saveActiveLocationId(remaining[0].id);
@@ -199,7 +250,7 @@ export default function App() {
         hasCustomHome={hasCustomHome}
       />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <main className="flex-1 max-w-6xl w-full mx-auto safe-px py-6 sm:py-8 space-y-6">
         {isLoading && !forecast ? (
           <LoadingSkeleton />
         ) : error && !forecast ? (
@@ -229,7 +280,30 @@ export default function App() {
           </div>
         ) : forecast && activeViewData && currentHour ? (
           <>
-            {error && (
+            {(isUsingCachedData || !isOnline) && (
+              <div
+                role="status"
+                className="px-4 py-3 text-sm rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/80 text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2"
+              >
+                <span>
+                  {!isOnline ? 'You are offline — showing saved forecast' : 'Network unavailable — showing saved forecast'}
+                  <span aria-hidden="true" className="mx-1.5 opacity-60">·</span>
+                  <span className="tabular-nums font-medium">
+                    Last updated {formatLastUpdated(forecast.fetchedAt, preferences.timeFormat)}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => loadWeather(activeLocation, true)}
+                  disabled={isRefreshing}
+                  className="text-xs font-semibold underline underline-offset-2 hover:opacity-80 cursor-pointer disabled:opacity-50"
+                >
+                  {isRefreshing ? 'Retrying...' : 'Retry now'}
+                </button>
+              </div>
+            )}
+
+            {error && !isUsingCachedData && (
               <div className="px-4 py-3 text-sm rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200">
                 {error} Showing your last loaded forecast.
               </div>
@@ -306,7 +380,7 @@ export default function App() {
       </main>
 
       <footer className="border-t border-slate-200/80 dark:border-slate-800/80 mt-8">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <div className="max-w-6xl mx-auto safe-px pt-5 safe-pb flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
           <p>
             Forecast data:{' '}
             <a
@@ -321,8 +395,9 @@ export default function App() {
           </p>
           {forecast && (
             <p className="tabular-nums">
-              Updated {formatIsoTime(forecast.currentLocalIso, preferences.timeFormat)}{' '}
-              {forecast.timezoneAbbreviation}
+              {isUsingCachedData
+                ? `Cached · Last updated ${formatLastUpdated(forecast.fetchedAt, preferences.timeFormat)}`
+                : `Updated ${formatIsoTime(forecast.currentLocalIso, preferences.timeFormat)} ${forecast.timezoneAbbreviation}`}
             </p>
           )}
         </div>

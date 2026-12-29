@@ -11,6 +11,13 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    /* Prevent horizontal bounce/overflow in standalone iOS mode */
+    overscroll-behavior-x: none;
+  }
+
+  body {
+    min-height: 100dvh;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .font-display {
@@ -25,6 +32,27 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Safe-area inset helpers for iPhone notch / Dynamic Island & home indicator */
+.safe-pt {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-pb {
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+}
+
+.safe-px {
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+}
+
+@media (min-width: 640px) {
+  .safe-px {
+    padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
+    padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
+  }
 }
 
 /* Smooth reduced-motion compliance */

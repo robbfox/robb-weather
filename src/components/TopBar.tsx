@@ -5,8 +5,8 @@ interface TopBarProps {
 
 export function TopBar({ onOpenLocations, hasCustomHome }: TopBarProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-[#F4F6F9]/90 dark:bg-[#0B1220]/90 backdrop-blur-md">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+    <header className="sticky top-0 z-30 safe-pt border-b border-slate-200/80 dark:border-slate-800/80 bg-[#F4F6F9]/90 dark:bg-[#0B1220]/90 backdrop-blur-md">
+      <div className="max-w-6xl mx-auto safe-px h-16 flex items-center justify-between gap-8">
         {/* Zone 1: Single clean wordmark */}
         <a
           href="#top"

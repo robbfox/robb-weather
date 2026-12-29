@@ -7,6 +7,7 @@ import {
 } from '../types/weather';
 import { reverseGeocodeLocation, searchLocations } from '../services/weatherApi';
 import { formatCoordinates } from '../utils/formatters';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface LocationDrawerProps {
   isOpen: boolean;
@@ -144,7 +145,7 @@ export function LocationDrawer({
       />
 
       {/* Slide-over drawer */}
-      <div className="relative z-10 w-full max-w-md bg-white dark:bg-[#0F172A] h-full border-l border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden shadow-2xl">
+      <div className="relative z-10 w-full max-w-md bg-white dark:bg-[#0F172A] h-full border-l border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden shadow-2xl safe-pt">
         <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-slate-50">
@@ -164,7 +165,7 @@ export function LocationDrawer({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto subtle-scroll px-6 py-5 space-y-7">
+        <div className="flex-1 overflow-y-auto subtle-scroll px-6 py-5 space-y-7 safe-pb">
           {/* Search location */}
           <div>
             <label
@@ -384,6 +385,8 @@ export function LocationDrawer({
               </div>
             </div>
           </div>
+
+          <PWAInstallButton />
         </div>
       </div>
     </div>

@@ -1,8 +1,9 @@
-import { SavedLocation, UserPreferences } from '../types/weather';
+import { ForecastPayload, SavedLocation, UserPreferences } from '../types/weather';
 
 const LOCATIONS_KEY = 'homecast_saved_locations_v1';
 const ACTIVE_LOCATION_KEY = 'homecast_active_location_v1';
 const PREFERENCES_KEY = 'homecast_preferences_v1';
+const FORECAST_CACHE_PREFIX = 'homecast_forecast_cache_v1_';
 
 export const DEFAULT_LOCATION: SavedLocation = {
   id: 'default-london',
@@ -84,6 +85,39 @@ export function loadPreferences(): UserPreferences {
 export function savePreferences(prefs: UserPreferences): void {
   try {
     localStorage.setItem(PREFERENCES_KEY, JSON.stringify(prefs));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function saveCachedForecast(locationId: string, payload: ForecastPayload): void {
+  try {
+    localStorage.setItem(
+      `${FORECAST_CACHE_PREFIX}${locationId}`,
+      JSON.stringify(payload)
+    );
+  } catch {
+    // ignore quota errors
+  }
+}
+
+export function loadCachedForecast(locationId: string): ForecastPayload | null {
+  try {
+    const raw = localStorage.getItem(`${FORECAST_CACHE_PREFIX}${locationId}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as ForecastPayload;
+    if (parsed && Array.isArray(parsed.hourly) && Array.isArray(parsed.daily)) {
+      return parsed;
+    }
+  } catch {
+    // ignore corrupt cache
+  }
+  return null;
+}
+
+export function removeCachedForecast(locationId: string): void {
+  try {
+    localStorage.removeItem(`${FORECAST_CACHE_PREFIX}${locationId}`);
   } catch {
     // ignore storage errors
   }
